@@ -47,7 +47,7 @@ getTaxonBackbone <- function(
                        "HERPETOLOGY", "MACROINVERTEBRATE", 
                        "MOSQUITO", "MOSQUITO_PATHOGENS",	
                        "SMALL_MAMMAL", "PLANT", "TICK")) {
-    stop(paste(taxonType, "is not a valid NEON taxon type."))
+    stop(paste(taxonType, "is not a valid NEON taxon type. Valid taxon types are: ALGAE, BEETLE, BIRD, FISH, HERPETOLOGY, MACROINVERTEBRATE, MOSQUITO, MOSQUITO_PATHOGENS, SMALL_MAMMAL, PLANT, TICK"))
   }
   tabName <- paste("tax", base::tolower(taxonType), sep="_")
   
@@ -71,6 +71,11 @@ getTaxonBackbone <- function(
     
   } else {
     taxB <- taxonData
+  }
+  
+  # check input table
+  if(is.null(taxB$taxonomyUrl)) {
+    stop("Taxonomy list URLs not found. Check inputs.")
   }
   
   # get taxon list for the type

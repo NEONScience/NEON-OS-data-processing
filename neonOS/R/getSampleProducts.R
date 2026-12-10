@@ -5,8 +5,8 @@
 #' Claire Lunch \email{clunch@battelleecology.org}
 
 #' @description
-#' Get the full list of data products containing data related to a given sample..
-#'
+#' Get the full list of data products containing data related to a given sample.
+#' 
 #' @param sampleNode A NEON sample identifier. [character]
 #' @param idType Is sampleNode a tag, barcode, or guid? Defaults to tag. [character]
 #' @param sampleClass The NEON sampleClass of sampleNode. Required if sampleNode is a tag and there are multiple valid classes. [character]
@@ -106,7 +106,35 @@ getSampleProducts <- function(sampleNode,
       if(nrow(pubi)==0) {
         next
       }
+      # the same table can appear in multiple products
       outi <- unique(pubi[,c("dataProductId", "dataProductName", "tableName")])
+      
+      # get dates of activities
+      act <- sampFoc$data$sampleViews$sampleEvents[[1]]$smsFieldEntries[which(sampFoc$data$sampleViews$sampleEvents[[1]]$ingestTableName==tabi)]
+      actdate <- try(unlist(lapply(act, FUN=function(x) {x$smsValue[which(x$smsKey=="fate_date")]})))
+      if(inherits(actdate, "try-error")) {
+        message(paste("Dates of observations for table", tabi, "could not be determined."))
+        outi$observationStartDate <- NA
+        outi$observationEndDate <- NA
+      } else {
+        if(is.null(actdate)) {
+          message(paste("Dates of observations for table", tabi, "could not be determined."))
+          outi$observationStartDate <- NA
+          outi$observationEndDate <- NA
+        } else {
+          if(all(is.na(actdate))) {
+            message(paste("Dates of observations for table", tabi, "could not be determined."))
+            outi$observationStartDate <- NA
+            outi$observationEndDate <- NA
+          } else {
+            actdate <- as.POSIXct(actdate, format="%Y-%m-%dT%H:%M:%SZ", tz="GMT")
+            outi$observationStartDate <- min(actdate, na.rm=T)
+            outi$observationEndDate <- max(actdate, na.rm=T)
+          }
+        }
+      }
+      
+      # get field names for the sample in each table
       for(j in 1:nrow(outi)) {
         pubj <- pubi[which(pubi$dataProductId==outi$dataProductId[j] & 
                              pubi$tableName==outi$tableName[j]),]
@@ -122,7 +150,8 @@ getSampleProducts <- function(sampleNode,
     }
     
     out <- data.frame(out)
-    names(out) <- c("DPID", "DPName", "tableName", "idFieldName", "sampleNode")
+    names(out) <- c("DPID", "DPName", "tableName", "observationStartDate", 
+                    "observationEndDate", "idFieldName", "sampleNode")
     out$tableName <- gsub("[_]pub", "", out$tableName)
     
     return(out)
