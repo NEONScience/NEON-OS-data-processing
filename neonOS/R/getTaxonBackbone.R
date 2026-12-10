@@ -53,7 +53,7 @@ getTaxonBackbone <- function(
   
   if(isTRUE(download)) {
     
-    taxD <- neonUtilities::loadByProduct(dpID="DP1.10300.001",
+    taxD <- suppressMessages(neonUtilities::loadByProduct(dpID="DP1.10300.001",
                                          site=site,
                                          startdate=NA, enddate=NA,
                                          package="basic",
@@ -66,7 +66,7 @@ getTaxonBackbone <- function(
                                          check.size=FALSE,
                                          progress=FALSE,
                                          token=token
-                                         )
+                                         ))
     taxB <- taxD[[tabName]]
     
   } else {
