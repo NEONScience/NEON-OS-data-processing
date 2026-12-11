@@ -3,6 +3,7 @@
 export(getSampleInfo)
 export(getSampleProducts)
 export(getSampleTree)
+export(getSampleTreeProducts)
 export(getTaxonBackbone)
 export(getTaxonList)
 export(joinTableNEON)

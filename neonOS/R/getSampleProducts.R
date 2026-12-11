@@ -89,7 +89,7 @@ getSampleProducts <- function(sampleNode,
   req.content <- httr::content(req, as="parsed")
   if(!is.null(req.content$error$status)) {
     message(paste("Sample", sampleNode, "not found."))
-    return()
+    return(invisible())
   } else {
     
     sampFoc <- jsonlite::fromJSON(httr::content(req, as="text", encoding="UTF-8"), 
@@ -113,17 +113,14 @@ getSampleProducts <- function(sampleNode,
       act <- sampFoc$data$sampleViews$sampleEvents[[1]]$smsFieldEntries[which(sampFoc$data$sampleViews$sampleEvents[[1]]$ingestTableName==tabi)]
       actdate <- try(unlist(lapply(act, FUN=function(x) {x$smsValue[which(x$smsKey=="fate_date")]})))
       if(inherits(actdate, "try-error")) {
-        message(paste("Dates of observations for table", tabi, "could not be determined."))
         outi$observationStartDate <- NA
         outi$observationEndDate <- NA
       } else {
         if(is.null(actdate)) {
-          message(paste("Dates of observations for table", tabi, "could not be determined."))
           outi$observationStartDate <- NA
           outi$observationEndDate <- NA
         } else {
           if(all(is.na(actdate))) {
-            message(paste("Dates of observations for table", tabi, "could not be determined."))
             outi$observationStartDate <- NA
             outi$observationEndDate <- NA
           } else {
@@ -144,15 +141,31 @@ getSampleProducts <- function(sampleNode,
           next
         }
         fieldj <- grep("ID", fieldj, value=TRUE)
+        fieldj <- grep("Code", fieldj, value=TRUE, invert=TRUE)
         outj <- cbind(outi[j,], fieldj, sampleNode)
         out <- rbind(out, outj)
       }
+    }
+    
+    if(length(out)==0) {
+      message(paste("No data are published for sample ", sampleNode, ". Sample is used for internal purposes only.", sep=""))
+      return(invisible())
     }
     
     out <- data.frame(out)
     names(out) <- c("DPID", "DPName", "tableName", "observationStartDate", 
                     "observationEndDate", "idFieldName", "sampleNode")
     out$tableName <- gsub("[_]pub", "", out$tableName)
+    
+    if(any(is.na(out$observationEndDate))) {
+      message(paste("Dates of observations could not be determined for these tables:\n", 
+                    paste(out$tableName[which(is.na(out$observationEndDate))], collapse="\n"), sep=""))
+    }
+    
+    tabex <- utils::read.csv("https://raw.githubusercontent.com/NEONScience/NEON-OS-data-processing/refs/heads/main/helper_files/sample_tables_exclude.csv")
+    if(any((out$DPID %in% tabex$dataProductId) & (out$tableName %in% tabex$tableName))) {
+      out <- out[which(!(out$DPID %in% tabex$dataProductId) | !(out$tableName %in% tabex$tableName))]
+    }
     
     return(out)
     

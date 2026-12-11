@@ -24,7 +24,7 @@ getSampleProducts(
 A data frame listing data products where the sample in question appears. Data frame contains the following columns: data product ID, data product name, table name, field name of the sample's ID field, and sample node (the input value).
 }
 \description{
-Get the full list of data products containing data related to a given sample..
+Get the full list of data products containing data related to a given sample.
 }
 \examples{
 # Find data for a tagged plant.
