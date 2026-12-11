@@ -164,7 +164,7 @@ getSampleProducts <- function(sampleNode,
     
     tabex <- utils::read.csv("https://raw.githubusercontent.com/NEONScience/NEON-OS-data-processing/refs/heads/main/helper_files/sample_tables_exclude.csv")
     if(any((out$DPID %in% tabex$dataProductId) & (out$tableName %in% tabex$tableName))) {
-      out <- out[which(!(out$DPID %in% tabex$dataProductId) | !(out$tableName %in% tabex$tableName))]
+      out <- out[which(!(out$DPID %in% tabex$dataProductId) | !(out$tableName %in% tabex$tableName)),]
     }
     
     return(out)
