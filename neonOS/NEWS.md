@@ -1,3 +1,15 @@
+# version 1.2.0
+
+Released 2026-12-14
+
+## Enhancements
+
+* removeDups() now includes options for flagging duplicate records without attempting to resolve them.
+* New function getTaxonBackbone() provides a simple workflow for downloading taxonomy data from the new Backbone taxonomy (DP1.10300.001) data product.
+* New functions getSampleProducts() and getSampleTreeProducts() allow users to find the full set of data products a given sample appears in, or the full set of data products all samples in a given sample tree appear in, respectively.
+
+
+
 # version 1.1.0
 
 Released 2024-06-14
